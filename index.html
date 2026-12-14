@@ -726,7 +726,6 @@ footer strong{color:var(--gold)}
   <section class="spotlight-shell" aria-labelledby="spotlight-title">
     <div class="section-kicker">Featured professional</div>
     <h2 id="spotlight-title">Member Spotlight</h2>
-    <p>Each spotlight celebrates a trusted Alliance member and introduces visitors to the kind of professionals who make the group valuable.</p>
     <div id="spotlight-content" class="spotlight-layout">
       <div class="spotlight-public-card"><p>Loading spotlight...</p></div>
     </div>
@@ -1171,7 +1170,7 @@ function filterMembers() {
 
 function memberInitials(member) {
   const name = (member.displayName || member.businessName || '').trim();
-  return name ? name.split(/\s+/).map(part => part[0]).join('').substring(0, 2).toUpperCase() : 'SS';
+  return name ? name.split(/\s+/).map(part => part[0]).join('').substring(0, 2).toUpperCase() : 'SA';
 }
 
 function spotlightMember() {
@@ -1191,13 +1190,13 @@ function renderSpotlight() {
   }
   const member = spotlightMember();
   if (!member) {
-    container.innerHTML = '<div class="spotlight-public-card"><h3>Spotlight coming soon</h3><p>The Alliance will use this space to celebrate members and help visitors meet the people behind the professions.</p></div>';
+    container.innerHTML = '<div class="spotlight-public-card spotlight-empty"><img src="favicon.svg" width="52" height="52" alt=""><h3>Meet the Alliance members</h3><a class="inquiry-btn secondary" href="#members">Browse the member directory</a></div>';
     return;
   }
 
   const photoSrc = MEMBER_PHOTOS[member.displayName] || member.photoUrl;
   const safePhone = sanitizePhone(member.phone || '');
-  const safeWebsite = normalizeWebsite(member.website || '');
+  const actions = memberActionConfig(member);
   const profileIndex = allMembers.indexOf(member);
   const archive = allMembers
     .filter(item => item !== member && item.spotlightLastFeatured)
@@ -1207,27 +1206,27 @@ function renderSpotlight() {
   container.innerHTML = `
     <article class="spotlight-public-card">
       <div class="spotlight-public-photo">
-        ${photoSrc ? `<img src="${photoSrc}" alt="${escapeHtml(member.displayName || member.businessName || 'Member Spotlight')}">` : memberInitials(member)}
+        <span aria-hidden="true">${escapeHtml(memberInitials(member))}</span>
+        ${photoSrc ? `<img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(member.displayName || member.businessName || 'Member Spotlight')}" onerror="this.hidden=true">` : ''}
       </div>
       <div>
         <h3>${escapeHtml(member.displayName || member.businessName || 'Featured Member')}</h3>
-        <p class="business">${escapeHtml(member.businessName || '')}</p>
+        ${member.businessName && member.businessName !== member.displayName ? `<p class="business">${escapeHtml(member.businessName)}</p>` : ''}
         <p class="profession">${escapeHtml(member.category || 'Alliance Member')}</p>
       </div>
     </article>
     <div class="spotlight-detail-grid">
-      <div class="spotlight-detail"><strong>What they do</strong>${escapeHtml(member.shortDescription || 'A trusted local professional serving Southwest Florida.')}</div>
-      <div class="spotlight-detail"><strong>How they can help</strong>${escapeHtml(member.idealReferrals || member.shortDescription || 'A professional resource available to people in Southwest Florida.')}</div>
+      ${member.shortDescription ? `<div class="spotlight-detail"><strong>What they do</strong>${escapeHtml(member.shortDescription)}</div>` : ''}
+      ${member.idealReferrals ? `<div class="spotlight-detail"><strong>How they can help</strong>${escapeHtml(member.idealReferrals)}</div>` : ''}
       <div class="spotlight-detail"><strong>Contact</strong>
         <div class="spotlight-contact-details">
           ${member.email ? `<a class="spotlight-contact-link" href="mailto:${escapeHtml(member.email)}"><span>Email</span><span>${escapeHtml(member.email)}</span></a>` : ''}
-          ${member.phone ? `<a class="spotlight-contact-link" href="tel:${sanitizePhone(member.phone)}"><span>Telephone</span><span>${escapeHtml(member.phone)}</span></a>` : ''}
+          ${safePhone ? `<a class="spotlight-contact-link" href="tel:${safePhone}"><span>Telephone</span><span>${escapeHtml(member.phone)}</span></a>` : ''}
         </div>
         <div class="spotlight-contact-row">
-          ${member.phone ? `<a class="contact-btn" href="tel:${safePhone}">Call</a>` : ''}
-          ${member.email ? `<a class="contact-btn" href="mailto:${member.email}">Email</a>` : ''}
-          ${member.website ? `<a class="contact-btn" href="${safeWebsite}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}
-          ${hasApprovedPublicProfile(member) ? `<button type="button" class="contact-btn full-profile-btn" data-profile-index="${profileIndex}" aria-haspopup="dialog" onclick="openMemberProfileByIndex(this)">Full Profile</button>` : '<span class="profile-unavailable">Extended profile coming soon</span>'}
+          ${actions.website ? `<a class="contact-btn member-website-btn" href="${escapeHtml(actions.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}
+          ${actions.secondaryCtaUrl ? `<a class="contact-btn member-cta-btn" href="${escapeHtml(actions.secondaryCtaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(actions.secondaryCtaLabel)}</a>` : ''}
+          ${hasApprovedPublicProfile(member) ? `<button type="button" class="contact-btn full-profile-btn" data-profile-index="${profileIndex}" aria-haspopup="dialog" onclick="openMemberProfileByIndex(this)">Full Profile</button>` : '<a class="contact-btn" href="#members">Member Directory</a>'}
         </div>
       </div>
     </div>
